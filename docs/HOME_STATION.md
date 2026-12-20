@@ -44,7 +44,7 @@ The default is OpenStreetMap's public server, which is fine for light personal u
 - While the switch is on, the Wi-Fi radio listens only on the drone channels (6 and 149 unless changed), so **other alerts miss most devices**. Switching off restores the previous channels. A second Wi-Fi adapter avoids the compromise, but is not supported here yet.
 - Positions, serial numbers and IDs are whatever the drone sends. They can be wrong or faked.
 - Some drones send their takeoff point instead of the operator's live position. The page says which.
-- Tested with one DJI Mini 3 Pro, and with made-up Remote ID broadcasts decoded by Kismet 2026-10-R1 (`cyt_home/tests/make_rid_pcap.py`).
+- Tested with one real consumer drone, and with made-up Remote ID broadcasts decoded by Kismet 2026-10-R1 (`cyt_home/tests/make_rid_pcap.py`).
 
 Follow the law where you live. Use this to be aware of what is around you, not to confront or track people.
 

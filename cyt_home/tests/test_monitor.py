@@ -129,8 +129,8 @@ try:
     ok(call("/api/admin/device/reset", {"mac": F}, K)[1]["device"]["classification"] == "stationary_baseline", "reset returns to automatic")
     ok(call("/api/whitelist/ssid", {"ssid": "Guest"})[0] == 200 and call("/api/admin/whitelist/ssid/remove", {"ssid": "Guest"}, K)[0] == 200 and "Guest" not in m.home_ssids, "network add/remove")
     # settings
-    good = {"thresholds": {"loitering_minutes": 15, "auto_baseline_hours_threshold": 6.5}, "scan_interval_seconds": 45, "timezone": "America/Los_Angeles", "verbose_logging": True, "mqtt": {"topic_prefix": "cyt/x"}}
-    ok(call("/api/admin/config", good, K)[0] == 200 and m.loitering_seconds == 900 and m.interval() == 45 and str(m.tz) == "America/Los_Angeles", "settings apply live")
+    good = {"thresholds": {"loitering_minutes": 15, "auto_baseline_hours_threshold": 6.5}, "scan_interval_seconds": 45, "timezone": "America/Chicago", "verbose_logging": True, "mqtt": {"topic_prefix": "cyt/x"}}
+    ok(call("/api/admin/config", good, K)[0] == 200 and m.loitering_seconds == 900 and m.interval() == 45 and str(m.tz) == "America/Chicago", "settings apply live")
     saved = json.loads((d / "cfg.json").read_text())
     ok(saved["mqtt"]["password"] == "hunter2" and saved["mqtt"]["topic_prefix"] == "cyt/x" and saved["thresholds"]["high_proximity_rssi_dbm"] == -50, "settings saved, rest kept")
     before = (d / "cfg.json").read_text()
