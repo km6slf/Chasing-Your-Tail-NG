@@ -10,9 +10,9 @@ def ok(x, l):
 T = 1_800_000_000
 def drone(i=1, t=T, **k):
     return {"id": f"SER{i}", "serial": f"SER{i}", "macs": [f"M{i}"], "last_seen": t, "track": [[t, 40.425028, -105.64538, 10.0]], "operator": [40.425052, -105.645387], "operator_seen": t, "operator_is_takeoff": False, **k}
-def new(): out = []; return a.Alerts(out.append), out
+def new(): out = []; return a.Alerts(lambda t, e: out.append(t)), out
 w, o = new(); w.check([drone()], T); ok(len(o) == 1 and "40.425028, -105.645380 (33 ft up)" in o[0] and "Operator location: 40.425052, -105.645387\n" in o[0] and "Operator ID: not broadcast" in o[0], "complete alert at once"); sample = o[0]
-w.check([drone(t=T + 60)], T + 60); w = a.Alerts(o.append, json.loads(json.dumps(w.state))); w.check([drone(t=T + 90)], T + 90); ok(len(o) == 1, "once per flight, also after a restart")
+w.check([drone(t=T + 60)], T + 60); w = a.Alerts(lambda t, e: o.append(t), json.loads(json.dumps(w.state))); w.check([drone(t=T + 90)], T + 90); ok(len(o) == 1, "once per flight, also after a restart")
 w.check([drone(t=T + 1500)], T + 1500); ok(len(o) == 1, "25 min gap is the same flight"); w.check([drone(t=T + 5000)], T + 5000); ok(len(o) == 2, "new flight")
 w, o = new(); w.check([drone(t=T - 600)], T); ok(not o, "old history is not news")
 w, o = new(); e = drone(id="M1", serial="", operator=None, operator_seen=0, track=[]); w.check([e], T); ok(not o, "waits for details")
@@ -26,12 +26,12 @@ w, o = new(); w.check([drone(name="Neighbor's\ndrone", faa={"model": "DJI Mini 4
 ok(all(x in o[0] for x in (": Neighbor's drone\n", "Model: DJI Mini 4 Pro\n", "CITY OF X, X, CA (N1AB, government)", "Seen before: 3 times, last ", "Operator near this spot in 1 of 2")), "name, model, owner and visits"); sample = o[0]
 w, o = new(); w.check([drone(faa={"model": "A B", "model_sure": False, "owners": []}, visits={"count": 1, "previous": None, "operator_known": 0, "same_spot": 0})], T); ok("Model: probably A B" in o[0] and "not in the public FAA list" in o[0] and "First time seen" in o[0], "unsure model, first visit")
 w, o = new(); w.check([drone(name="Pat's drone", operator=None, operator_seen=0)], T, True); w.check([drone(name="Pat's drone", operator=None, operator_seen=0)], T + 20, True); w.check([drone(name="Pat's drone", t=T + 30)], T + 30, True); w.check([drone(2, T + 60, operator=None, operator_seen=0)], T + 60, True); w.check([drone(2, T + 61, operator=None, operator_seen=0)], T + 85, True); ok(not o, "silent during quiet hours")
-w = a.Alerts(o.append, json.loads(json.dumps(w.state))); w.check([drone(t=T + 90)], T + 90); ok(len(o) == 1 and "2 drone flights during quiet hours" in o[0] and "Pat's drone. Operator: 40.425052, -105.645387" in o[0] and "Drone SER2. Operator: not broadcast" in o[0], "one summary afterwards, also after a restart"); quiet = o[0]
+w = a.Alerts(lambda t, e: o.append(t), json.loads(json.dumps(w.state))); w.check([drone(t=T + 90)], T + 90); ok(len(o) == 1 and "2 drone flights during quiet hours" in o[0] and "Pat's drone. Operator: 40.425052, -105.645387" in o[0] and "Drone SER2. Operator: not broadcast" in o[0], "one summary afterwards, also after a restart"); quiet = o[0]
 w.check([drone(t=T + 95)], T + 95); ok(len(o) == 1, "summary is sent once, and its flights are not repeated"); w.check([drone(3, T + 100)], T + 100); ok(len(o) == 2 and "Drone detected" in o[1], "normal messages resume")
 w, o = new(); w.check([drone(i) for i in range(50)], T, True); w.check([], T + 60); ok(len(o) == 1 and "50 drone flights" in o[0] and "And 40 more" in o[0] and len(o[0].splitlines()) < 15, "flood during quiet hours")
 w, o = new(); w.check([drone()], T); w.check([drone(t=T + 60)], T + 60, True); w.check([], T + 120); ok(len(o) == 1, "a flight already reported is not in the summary")
 fail = [1]; o = []
-def flaky(t):
+def flaky(t, e):
     if fail: fail.pop(); raise OSError("down")
     o.append(t)
 w = a.Alerts(flaky)

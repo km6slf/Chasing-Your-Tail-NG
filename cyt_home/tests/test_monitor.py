@@ -162,6 +162,33 @@ try:
     for bad in ({"street_url": ""}, {"street_url": "https://x/{z}/{x}.png"}, {"street_url": "https://{s}.x/{z}/{x}/{y}.png"}, {"street_url": "file:///etc/{z}{x}{y}"}, {"labels_url": "https://x/{z}/{x}/{y} "}, {"start_lat": 91}, {"start_zoom": 2.5}, {"street_attribution": 5}, {"q": 1}):
         ok(call("/api/admin/config", {"map": bad}, K)[0] == 400, f"rejects map {bad}")
     m.require_key = True; ok(call("/api/status")[0] == 401 and call("/api/whitelist/ssid", {"ssid": "x"})[0] == 401 and call("/api/status", key=K)[0] == 200, "the key can be required for everything"); m.require_key = False
+    # agents: a key that can read but not change anything
+    AKEY = m.agent_key(); ok(len(AKEY) > 30 and AKEY != K, "separate agent key")
+    ok(all(call(x)[0] == 401 and call(x, key=AKEY)[0] == 200 and call(x, key=K)[0] == 200 for x in ("/api/drones", "/api/events")), "drones and events always need a key")
+    ok(all(call(x, key=AKEY)[0] == 401 for x in ("/api/admin/config", "/api/admin/log", "/api/admin/drones", "/api/admin/system")), "agent key can't see settings or log")
+    m.require_key = True
+    ok(all(call(x, key=AKEY)[0] == 200 for x in ("/api/status", "/api/alerts", "/api/devices", "/api/returning", "/api/probes", "/api/adsb", "/api/openapi.json")), "agent key reads everything else")
+    ok(all(call(x, b, AKEY)[0] == 401 for x, b in (("/api/whitelist/ssid", {"ssid": "x"}), ("/api/baseline/classify", {"mac": "AA:00:00:00:00:01", "classification": "ignored"}), ("/api/admin/config", {"map": {}}), ("/api/admin/drones/mode", {"enabled": True}))), "agent key changes nothing")
+    m.require_key = False
+    r = urllib.request.Request("http://127.0.0.1:18088/api/events", headers={"Authorization": "Bearer " + AKEY}); ok(json.load(urllib.request.urlopen(r, timeout=5))["note"], "bearer token works")
+    api = call("/api/openapi.json", key=AKEY)[1]; ok(all(call(x, key=AKEY)[0] == 200 for x in api["paths"]), "every documented address exists")
+    ok(call("/api/events?after=x", key=AKEY)[0] == 400 and call("/api/drones?hours=x", key=AKEY)[0] == 400 and call("/api/events?after=-1", key=AKEY)[1]["reset"] is False, "bad agent requests")
+    at = call("/api/events?types=device", key=AKEY)[1]["cursor"]; m.log_alert({"alert_type": "HIGH_PROXIMITY", "mac": "AA:00:00:00:00:01", "description": "x", "epoch": 5})
+    e = call(f"/api/events?after={at}", key=AKEY)[1]["events"]; ok([(x["type"], x["time"], x["data"]["mac"]) for x in e] == [("device.high_proximity", 5, "AA:00:00:00:00:01")], "alerts are events too")
+    # the MCP server
+    import os, subprocess
+    (tmp / "agentkey").write_text(AKEY)
+    def mcp(*lines, **env):
+        p = subprocess.run([sys.executable, "-B", str(here.parent / "cyt_mcp.py")], input="".join((x if isinstance(x, str) else json.dumps({"jsonrpc": "2.0", **x})) + "\n" for x in lines), capture_output=True, text=True, timeout=30, env={**os.environ, "CYT_URL": "http://127.0.0.1:18088", "KEY_FILE": str(tmp / "agentkey"), **env})
+        ok(p.returncode == 0 and not p.stderr, "MCP server ends cleanly " + p.stderr[-300:]); out = [json.loads(x) for x in p.stdout.splitlines()]; return {x["id"]: x for x in out}
+    tool = lambda i, name, **a: {"id": i, "method": "tools/call", "params": {"name": name, "arguments": a}}
+    r = mcp({"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}}, {"method": "notifications/initialized"}, {"id": 2, "method": "tools/list"}, "{broken", {"id": 3, "method": "nope"}, {"id": 4, "method": "initialize", "params": {"protocolVersion": "1999"}}, {"id": 5, "method": "ping"})
+    ok(r[1]["result"]["protocolVersion"] == "2025-03-26" and r[4]["result"]["protocolVersion"] == "2025-11-25" and r[None]["error"]["code"] == -32700 and r[3]["error"]["code"] == -32601 and r[5]["result"] == {}, "MCP basics")
+    names = [t["name"] for t in r[2]["result"]["tools"]]; ok(all(t["annotations"]["readOnlyHint"] and t["inputSchema"]["type"] == "object" for t in r[2]["result"]["tools"]), "MCP tools are marked read-only")
+    r = mcp(*(tool(i, x) for i, x in enumerate(names))); ok(len(r) == len(names) and all(not x["result"]["isError"] and json.loads(x["result"]["content"][0]["text"]) for x in r.values()), "every MCP tool answers with its defaults")
+    r = mcp(tool(1, "get_events", after=at, wait=0), tool(2, "find_devices", q="fridge"), tool(3, "find_devices", limit="5"), tool(4, "list_drones", hours=0), tool(5, "get_status", x=1), tool(6, "nope"))
+    ok("HIGH_PROXIMITY" in r[1]["result"]["content"][0]["text"] and "Fridge" in r[2]["result"]["content"][0]["text"] and all(r[i]["result"]["isError"] for i in (3, 4, 5)) and r[6]["error"], "MCP arguments")
+    ok("KEY_FILE" in mcp(tool(1, "get_status"), KEY_FILE="/nonexistent")[1]["result"]["content"][0]["text"] and mcp(tool(1, "get_status"), CYT_URL="http://127.0.0.1:1")[1]["result"]["isError"], "MCP problems are explained")
     # night hours use the chosen zone
     class FakeDT(new.datetime):
         @classmethod

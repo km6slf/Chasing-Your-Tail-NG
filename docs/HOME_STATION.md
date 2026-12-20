@@ -18,7 +18,7 @@ python3 cyt_home/cyt_web.py
 
 Run both as the same user, one that can read Kismet's files. Open <http://127.0.0.1:8766>. From another computer, use an SSH tunnel: `ssh -L 8766:127.0.0.1:8766 you@station`.
 
-The first start creates `cyt_home_config.json` and the API key file `.cyt_admin_key` beside the scripts. Everything below can then be changed on the **Settings** tab.
+The first start creates `cyt_home_config.json` and the key files `.cyt_admin_key` and `.cyt_agent_key` beside the scripts. Everything below can then be changed on the **Settings** tab.
 
 ### Kismet connection
 
@@ -64,13 +64,13 @@ Downloads about 75 MB, takes a few minutes, and keeps a small local copy in `cyt
 NOTIFY_URL=http://127.0.0.1:9000/hook PAGE_URL=https://cyt.example.com/ python3 cyt_home/drone_alerts.py
 ```
 
-`TOKEN_FILE` adds a bearer token.
+Which messaging service to use, and setting it up, is up to you. [Connecting messages, programs and AI agents](AGENT_ACCESS.md) has examples, and also covers the event feed and the MCP server for AI agents.
 
 **Quiet hours** (Settings, under Drone detection) hold these messages, for example overnight. When they end you get one summary of the flights that were heard. The map keeps recording, and other alerts are not affected. Quiet hours follow the time zone chosen under Alerts. Messages show the time zone of the computer that runs `drone_alerts.py`.
 
 ## Security
 
-- The CYT service listens on `127.0.0.1:8088` and needs the API key for everything. To let other programs on your network use it, set `"bind"` under `"api"` in the config file and give them the key. `"require_key": false` opens device data **and the whitelist** to anyone who can reach the port; settings and drone data always need the key.
+- The CYT service listens on `127.0.0.1:8088` and needs the API key for everything. To let other programs on your network use it, set `"bind"` under `"api"` in the config file and give them the read-only key `.cyt_agent_key`, not the admin key. `"require_key": false` opens device data **and the whitelist** to anyone who can reach the port; settings and drone data always need the key.
 - The page has **no password of its own**. Without a sign-in proxy it runs only on `127.0.0.1`, and refuses any other address.
 - To reach it from elsewhere, put it behind a proxy that signs people in and sets a header with their name (Authentik, Authelia and similar):
 
@@ -106,7 +106,7 @@ WantedBy=multi-user.target
 
 ```console
 cd cyt_home/tests
-for t in test_monitor test_drones test_web test_alerts; do python3 -B $t.py || break; done
+for t in test_monitor test_drones test_web test_alerts test_agents; do python3 -B $t.py || break; done
 python3 -B dev_stack.py   # the whole page with made-up data on http://127.0.0.1:18090
 ```
 

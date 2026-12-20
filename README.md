@@ -11,14 +11,14 @@ CYT is an open-source project from **Argelius Labs** for recording nearby radio 
 
 [Try the demo](#try-it-without-hardware) · [Set up CYT](SETUP.md) · [Roadmap](docs/ROADMAP.md) · [Pager preparation](docs/PAGER_BRINGUP.md) · [Contribute](CONTRIBUTING.md)
 
-> **This fork adds a [home station](docs/HOME_STATION.md):** a web page for watching one fixed place through Kismet, with a drone and operator map. You choose the map source and the Kismet connection in its settings. It lives in `cyt_home/`, separate from the portable runtime described below.
+> **This fork adds a [home station](docs/HOME_STATION.md):** a web page for watching one fixed place through Kismet, with a drone and operator map. You choose the map source and the Kismet connection in its settings. It lives in `cyt_home/`, separate from the portable runtime described below. [Messaging services and AI agents](docs/AGENT_ACCESS.md) can connect through webhooks, an event feed or MCP; which ones you use and how you set them up is up to you.
 
 > [!WARNING]
 > **Securing the home station is up to you.** Its web page has no password of its own, and it shows sensitive information: nearby devices, Wi-Fi names, and drone and operator positions. Anyone who can open the page can also change its settings.
 >
 > - By default, the page and its API can be reached only from the computer they run on. Keep it that way unless you need more.
 > - To use the page from elsewhere, use an SSH tunnel or VPN, or put it behind a proxy that makes people sign in (such as Authentik or Authelia) over HTTPS. Never expose it directly to the internet.
-> - Keep the API key and `cyt_home_config.json` private. The config file can hold your Kismet and MQTT passwords.
+> - Keep the API keys and `cyt_home_config.json` private. The config file can hold your Kismet and MQTT passwords.
 >
 > Setup steps are in the [security section of the guide](docs/HOME_STATION.md#security).
 

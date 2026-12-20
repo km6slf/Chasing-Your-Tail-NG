@@ -56,6 +56,7 @@ Thumbs.db
 
 # Home station (cyt_home): local settings, key and data
 .cyt_admin_key
+.cyt_agent_key
 cyt_home_config.json*
 cyt_home/cyt_home_data/
 cyt_home/data/

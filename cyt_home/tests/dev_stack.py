@@ -33,7 +33,7 @@ g = {"__file__": str(here / "test_monitor.py"), "__name__": "dev"}; exec(src, g)
 cfg["kismet"]["url"] = f"http://127.0.0.1:{k.server_port}"; T = f"http://127.0.0.1:{k.server_port}/tiles/"
 cfg["map"] = {"street_url": T + "street/{z}/{x}/{y}.png", "satellite_url": T + "sat/{z}/{x}/{y}.png", "labels_url": T + "labels/{z}/{x}/{y}.png", "start_lat": 40.43, "start_lon": -105.61, "start_zoom": 12}; (d / "cfg.json").write_text(json.dumps(cfg))
 m = g["new"].CYTHomeMonitor(str(d / "cfg.json")); threading.Thread(target=m.run_daemon, args=(60,), daemon=True).start()
-import sqlite3; os.environ["FAA_DB"] = str(d / "faa.sqlite"); q = sqlite3.connect(d / "faa.sqlite")
+import faa, sqlite3; faa.DB = str(d / "faa.sqlite"); q = sqlite3.connect(d / "faa.sqlite")
 q.executescript("""create table serials(serial, make, model); create table ranges(lo, hi, make, model); create table prefixes(prefix, make, model); create table makers(code, make); create table owners(n, serial, name, place, government); create table meta(key primary key, value);
 insert into serials values('TESTDRONE0000001','DJI','Mini 4 Pro'); insert into owners values('N1TEST','TESTDRONE0000003','CITY OF TEST','Test, CA',1); insert into meta values('updated',1797730879),('models',491),('registered',16611),('government',790);"""); q.commit(); q.close()
 os.environ.update(CYT_URL="http://127.0.0.1:18088", KEY_FILE=str(d / ".cyt_admin_key"), PORT="18090"); import cyt_web
