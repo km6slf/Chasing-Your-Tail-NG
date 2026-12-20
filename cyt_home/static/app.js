@@ -238,9 +238,9 @@ function dronePopup(d, kind) {
 }
 const left = (m, now) => m.until ? "for " + span(Math.max(1, (m.until - now) / 60)) + " more" : "";
 function showMode(m, now) {
-  const b = $("#mode"), ch = (m.radio?.hop_channels || []);
+  const b = $("#mode"), ch = (m.radio?.hop_channels || []), fast = (m.radio?.focus || []);
   b.hidden = !m.enabled && !m.switching_back;
-  b.textContent = m.switching_back ? "Switching the radio back to normal scanning…" : `Drone detection is on${m.until ? " " + left(m, now) : ""}. The Wi-Fi radio is only listening on channel${ch.length === 1 ? "" : "s"} ${ch.join(", ")}, so perimeter alerts will miss most other devices.`;
+  b.textContent = m.switching_back ? "Switching the radio back to normal scanning…" : `Drone detection is on${m.until ? " " + left(m, now) : ""}. ${fast.length ? `Channel${fast.length === 1 ? "" : "s"} ${fast.join(", ")}, where a drone was just heard, ${fast.length === 1 ? "gets" : "share"} every other turn. The rest goes to scanning ` : "The Wi-Fi radio is scanning "}${ch.length > 6 ? ch.length + " channels" : `only channel${ch.length === 1 ? "" : "s"} ${ch.join(", ")}`}, so perimeter alerts ${ch.length > 6 ? "can miss some" : "will miss most"} other devices.`;
 }
 function modeBar(m, now) {
   showMode(m, now);
@@ -341,7 +341,7 @@ async function settings() {
       check(["verbose_logging"], "Detailed logging", "Adds a line to the log for every scan", c.verbose_logging)),
     kismet,
     el("section", { className: "panel" }, el("h2", {}, "Drone detection"),
-      list(["drone", "channels"], "Channels to listen on", "Wi-Fi Remote ID mostly uses 6 and 149. More channels means less time on each", c.drone.channels),
+      list(["drone", "channels"], "Channels to listen on", "Wi-Fi Remote ID mostly uses 6 and 149, but drones may use others. When one is heard, its channel gets every other turn until 5 minutes after it goes quiet", c.drone.channels),
       number(["drone", "hop_rate"], "Channel changes per second", "Drones broadcast about once a second, so 1 or less works best", c.drone.hop_rate, 0.1, 10, "any"),
       number(["drone", "keep_days"], "Keep drone history (days)", "", c.drone.keep_days, 1, 90),
       check(["drone", "quiet_enabled"], "Quiet hours for drone messages", "Messages wait, then one summary follows. The map keeps recording. Other alerts are not affected", c.drone.quiet_enabled),

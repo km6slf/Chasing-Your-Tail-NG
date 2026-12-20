@@ -19,6 +19,9 @@ POLL_SECONDS = 3
 MAX_TRACK = 2000
 FLIGHT_GAP = 30 * 60   # silent this long means the next signal is a new flight
 SAME_SPOT = 150        # metres
+FOCUS_SECONDS = 5 * 60  # a drone's channel keeps its extra turns until the drone has been silent this long
+FOCUS_STRAY = 30        # heard on another channel: believed only after this long without hearing it on its own
+FOCUS_MAX = 4           # channels with extra turns; more would leave each one waiting too long, and fakes could fill the list
 MAX_KNOWN = 2000
 MAX_DRONES = 500  # broadcasts are easy to fake, so a flood must not fill the disk
 UA_TYPES = ["", "Aeroplane", "Helicopter or multirotor", "Gyroplane", "Hybrid lift", "Ornithopter", "Glider", "Kite", "Free balloon",
@@ -58,6 +61,17 @@ def words(v, longest=80):
     return re.sub(r"[\x00-\x1f\x7f]", "", v).strip()[:longest] if isinstance(v, str) else ""
 
 
+def scan_list(channels, focus):
+    """The order the radio visits channels in. Channels with a drone take every other turn, the full scan takes the rest:
+    6, 1, 6, 2, 6, 3 ... With several drone channels they share their turns: 6, 1, 149, 2, 6, 3, 149, 4 ..."""
+    focus = [c for c in focus if c in channels]
+    rest = [c for c in channels if c not in focus]
+    if not focus or not rest:
+        return list(channels)
+    turns = max(len(rest), len(focus))
+    return [c for i in range(turns) for c in (focus[i % len(focus)], rest[i % len(rest)])]
+
+
 class DroneWatch:
     def __init__(self, folder, settings, logger, kismet):
         self.settings = settings  # function returning the current "drone" settings
@@ -79,6 +93,8 @@ class DroneWatch:
                 self._note_flight(k, d["last_seen"], d.get("operator"))
         self.mode = {"enabled": False, "until": None, "since": None, "saved": None, **self._read(self.mode_path, {})}
         self.radio = {}
+        self.heard_on = {}  # drone ID -> [channel, when last heard there]
+        self.focus = []     # channels with extra turns, oldest first
         self.error = ""
         self.macs = {m: k for k, d in self.drones.items() for m in d.get("macs", [])}
         self.dirty, self.last_save = False, 0
@@ -136,9 +152,11 @@ class DroneWatch:
             self.log.info("Drone detection time is up; returning to normal scanning")
         source = self._wifi_source()
         if self.mode["enabled"]:
-            wanted = [c for c in self.option("channels") if c in source["channels"]]
-            if not wanted:
+            chosen = [c for c in self.option("channels") if c in source["channels"]]
+            if not chosen:
                 raise DroneError("The Wi-Fi radio supports none of the chosen drone channels")
+            self._refocus(chosen)
+            wanted = scan_list(chosen, self.focus)
             rate = self.option("hop_rate")
             if not self.mode["saved"] or self.mode["saved"].get("uuid", source["uuid"]) != source["uuid"]:  # none yet, or another radio's
                 self.mode["saved"] = {"uuid": source["uuid"], "channels": source["hop_channels"] or source["channels"], "rate": source["hop_rate"]}
@@ -146,7 +164,9 @@ class DroneWatch:
             if source["hop_channels"] != wanted or abs(source["hop_rate"] - rate) > 0.01:
                 self._tune(source, wanted, rate)
                 source = self._wifi_source()
-        elif self.mode["saved"]:
+        else:
+            self.focus = []
+        if not self.mode["enabled"] and self.mode["saved"]:
             saved = self.mode["saved"]
             same = saved.get("uuid", source["uuid"]) == source["uuid"]
             if same:
@@ -157,6 +177,35 @@ class DroneWatch:
                 self._write(self.mode_path, self.mode)
         self.radio = {"name": source["name"], "hop_channels": source["hop_channels"], "hop_rate": source["hop_rate"], "channels": source["channels"]}
         self.error = ""
+
+    def _refocus(self, chosen):
+        """Update which channels get extra turns. A channel in use keeps its place, so a flood of fakes can't push it out."""
+        now = time.time()
+        with self.lock:
+            self.heard_on = {k: v for k, v in self.heard_on.items() if now - v[1] < FOCUS_SECONDS}
+            live = [c for c, _ in sorted(self.heard_on.values(), key=lambda v: v[1], reverse=True) if c in chosen]
+        focus = [c for c in self.focus if c in live]
+        for c in live:
+            if c not in focus and len(focus) < FOCUS_MAX:
+                focus.append(c)
+        if focus != self.focus:
+            self.log.info(f"Drone channels checked more often: {', '.join(focus) or 'none'}")
+            self.focus = focus
+
+    def _heard(self, key, channel, seen):
+        """Remember which channel a drone uses. Strong signals leak into neighbouring channels, so one stray report doesn't move it."""
+        channel = re.match(r"\d*", channel).group()  # "6HT40+" is channel 6
+        if not channel or time.time() - seen >= FOCUS_SECONDS:
+            return
+        was = self.heard_on.get(key)
+        if not was or was[0] == channel or seen - was[1] > FOCUS_STRAY:
+            self.heard_on[key] = [channel, max(seen, was[1]) if was and was[0] == channel else seen]
+
+    def _focus_due(self):
+        """Is a drone using a channel that has no extra turns yet, with room for it?"""
+        with self.lock:
+            used = {c for c, at in self.heard_on.values() if time.time() - at < FOCUS_SECONDS}
+        return self.mode["enabled"] and len(self.focus) < FOCUS_MAX and bool(used & set(self.option("channels")) - set(self.focus))
 
     # ---- tracking ----
     def poll(self):
@@ -226,6 +275,7 @@ class DroneWatch:
     def _forget(self, key):
         for m in self.drones.pop(key, {}).get("macs", []):
             self.macs.pop(m, None)
+        self.heard_on.pop(key, None)
         self.dirty = True
 
     def _update(self, dev):
@@ -241,6 +291,8 @@ class DroneWatch:
             self.drones[key] = self.drones.pop(known)
             self.drones[key]["id"] = key
             self.flights[key] = sorted(self.flights.get(key, []) + self.flights.pop(known, []))
+            if known in self.heard_on:
+                self.heard_on[key] = self.heard_on.pop(known)
         seen = int(dev["kismet.device.base.last_time"])
         d = self.drones.get(key)
         if d is None:
@@ -292,6 +344,7 @@ class DroneWatch:
         if home:
             d["takeoff"] = list(home)
         if before[0] is None or d["last_seen"] > before[0]:
+            self._heard(key, words(dev.get("kismet.device.base.channel")), d["last_seen"])
             self._note_flight(key, d["last_seen"], op)
         if before != (d["last_seen"], len(d["track"])):
             self.dirty = True
@@ -312,7 +365,8 @@ class DroneWatch:
     def public_mode(self):
         m = self.mode
         return {"enabled": m["enabled"], "since": m["since"], "until": m["until"], "switching_back": bool(m["saved"] and not m["enabled"]),
-                "radio": {k: v for k, v in self.radio.items() if k != "channels"}, "error": self.error}
+                "radio": {**{k: v for k, v in self.radio.items() if k != "channels"}, "hop_channels": list(dict.fromkeys(self.radio.get("hop_channels", []))),
+                          "focus": list(self.focus)}, "error": self.error}
 
     def clear(self):
         with self.lock:
@@ -334,6 +388,8 @@ class DroneWatch:
                     next_check = time.time() + 15
                 self.poll()
                 self.error = ""
+                if self._focus_due():
+                    next_check = 0  # a drone on a new channel: give it extra turns right away
             except Exception as e:  # this thread must outlive any Kismet problem
                 message = str(e) if isinstance(e, KismetError) else f"No answer from Kismet ({type(e).__name__})"
                 if message != self.error:

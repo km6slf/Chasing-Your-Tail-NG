@@ -41,7 +41,8 @@ The default is OpenStreetMap's public server, which is fine for light personal u
 ## Drone detection: what to expect
 
 - It hears drones that broadcast **Remote ID over Wi-Fi**, and older DJI drones that send DroneID over Wi-Fi. Remote ID over Bluetooth needs a Bluetooth radio in Kismet. A drone that broadcasts nothing stays invisible.
-- While the switch is on, the Wi-Fi radio listens only on the drone channels (6 and 149 unless changed), so **other alerts miss most devices**. Switching off restores the previous channels. A second Wi-Fi adapter avoids the compromise, but is not supported here yet.
+- While the switch is on, the Wi-Fi radio listens only on the drone channels (6 and 149 unless changed), so **other alerts miss most devices**. Switching off restores the previous channels. You can list every channel your radio supports instead, at the cost of less time on each.
+- When a drone is heard, its channel gets every other turn and the full scan takes the turns in between. More drones on other channels join the list, up to four channels, which then share those turns. A channel leaves the list after five minutes without a drone. A second Wi-Fi adapter avoids the compromise, but is not supported here yet.
 - Positions, serial numbers and IDs are whatever the drone sends. They can be wrong or faked.
 - Some drones send their takeoff point instead of the operator's live position. The page says which.
 - Tested with one real consumer drone, and with made-up Remote ID broadcasts decoded by Kismet 2026-10-R1 (`cyt_home/tests/make_rid_pcap.py`).

@@ -78,6 +78,25 @@ try:
     K["running"] = 0
     try: w2._apply(); ok(False, "radio")
     except c.DroneError: ok(True, "radio missing")
+    # extra turns for channels with a drone
+    K["running"] = 1; K["hop"], K["rate"] = list(FULL), 5.0; (tmp / "drone_mode.json").unlink(missing_ok=True); opts["channels"] = ["1", "6", "11", "36", "149"]
+    ok(c.scan_list(["1", "6", "11"], []) == ["1", "6", "11"] and c.scan_list(["6"], ["6"]) == ["6"] and c.scan_list(["6", "149"], ["6", "149"]) == ["6", "149"], "plain scan")
+    ok(c.scan_list(["1", "6", "11"], ["6"]) == ["6", "1", "6", "11"], "every other turn"); l = c.scan_list([str(i) for i in range(1, 40)], ["6", "9"])
+    ok(len(l) == 74 and set(l) == {str(i) for i in range(1, 40)} and l[::2].count("6") in (18, 19) and l[:6] == ["6", "1", "9", "2", "6", "3"], "two drone channels share turns, none is dropped")
+    big = c.scan_list(["1", "2", "3", "4", "5"], ["1", "2", "3", "4"]); ok(set(big) == {"1", "2", "3", "4", "5"}, "more drone channels than others")
+    w = watch(); w.clear(); w.set_mode(True); ok(K["hop"] == opts["channels"], "all chosen channels"); ok(not w._focus_due(), "nothing to focus on")
+    def on(ch, mac, ident, dt=0): x = shift(a, dt); x["kismet.device.base.macaddr"], x["kismet.device.base.channel"] = mac, ch; x["uav.device"]["uav.serialnumber"] = ident; x["uav.device"]["uav.remoteid"]["uav.remoteid.serial_number"] = ident; return x
+    K["devices"] = [on("6HT40+", "02:00:00:00:02:01", "F1", -3)]; w.poll(); ok(w._focus_due(), "new drone channel noticed"); w._apply(); ok(w.focus == ["6"] and K["hop"] == ["6", "1", "6", "11", "6", "36", "6", "149"], "drone channel gets every other turn")
+    t = K["tunes"]; w._apply(); ok(K["tunes"] == t and not w._focus_due(), "no retuning while nothing changes")
+    m = w.public_mode()["radio"]; ok(m["focus"] == ["6"] and sorted(m["hop_channels"]) == sorted(opts["channels"]), "page gets each channel once")
+    K["devices"] = [on("11", "02:00:00:00:02:01", "F1", -1)]; w.poll(); w._apply(); ok(w.focus == ["6"], "a stray report does not move a drone")
+    K["devices"] = [on("149", "02:00:00:00:02:02", "F2")]; w.poll(); ok(w._focus_due(), "second drone"); w._apply(); ok(w.focus == ["6", "149"] and K["hop"] == ["6", "1", "149", "11", "6", "36"], "second channel joins")
+    w.heard_on["F1"][1] -= 60; K["devices"] = [on("36", "02:00:00:00:02:01", "F1", 1)]; w.poll(); w._apply(); ok(w.focus == ["149", "36"], "a drone that really changed channel is followed")
+    w.heard_on["F2"][1] = now - 400; w._apply(); ok(w.focus == ["36"], "silent channel dropped"); w.heard_on.clear(); w._apply(); ok(w.focus == [] and K["hop"] == opts["channels"], "back to the even scan")
+    c.FOCUS_MAX = 2; w.heard_on = {"real": ["6", time.time() - 9]}; w._apply(); w.heard_on.update({f"f{i}": [ch, time.time()] for i, ch in enumerate(["1", "11", "36", "149"])}); w._apply(); ok("6" in w.focus and len(w.focus) == 2 and not w._focus_due(), "fakes can't push out a channel in use"); c.FOCUS_MAX = 4
+    w.heard_on = {"x": ["44", time.time()]}; w._apply(); ok(w.focus == [] and not w._focus_due(), "channels that were not chosen are ignored")
+    K["devices"] = [on("6", "02:00:00:00:02:03", "OLD", -900)]; w.heard_on = {}; w.poll(); ok(not w.heard_on, "old news gives no extra turns")
+    w.heard_on = {"x": ["6", time.time()]}; w._apply(); w.set_mode(False); ok(K["hop"] == FULL and w.focus == [] and not w._focus_due(), "switching off restores the normal list"); opts.clear()
     ok(K["auth"] == {"Basic dTpwPTE="}, "login read from Kismet's config")
     print(f"drones: all {n} checks passed")
 finally: shutil.rmtree(tmp, ignore_errors=True)
