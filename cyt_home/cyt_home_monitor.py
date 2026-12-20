@@ -268,7 +268,7 @@ class CYTAPIHandler(BaseHTTPRequestHandler):
             if path == "/api/admin/config":
                 return self._send_json(self.monitor.public_config())
             if path == "/api/admin/drones":
-                return self._send_json(self.monitor.drones.snapshot(q_int(query, "hours", 24, 1, 24 * 90)))
+                return self._send_json({**self.monitor.drones.snapshot(q_int(query, "hours", 24, 1, 24 * 90)), "quiet": self.monitor.quiet_now()})
             if path == "/api/admin/system":
                 return self._send_json(self.monitor.system_info())
             if path == "/api/admin/log":
@@ -554,6 +554,13 @@ class CYTHomeMonitor:
         cfg["mqtt_available"] = MQTT_AVAILABLE
         return cfg
 
+    def quiet_now(self, hour=None) -> bool:
+        """True while drone messages should wait. The page and map are not affected."""
+        q = {**DRONE_DEFAULTS, **self.config.get("drone", {})}
+        hour = datetime.now(self.tz).hour if hour is None else hour
+        start, end = q["quiet_start_hour"], q["quiet_end_hour"]
+        return q["quiet_enabled"] and (start <= hour < end if start < end else hour >= start or hour < end)
+
     def log_dir(self) -> str:
         """Kismet files are only read from this folder. Set in the config file, not from the page."""
         return os.path.normpath(self.config.get("kismet_log_dir", "/var/log/kismet"))
@@ -667,8 +674,17 @@ class CYTHomeMonitor:
                             d[k] = num(v, 0.1, 10, "Channel changes per second", float)
                         elif k == "keep_days":
                             d[k] = num(v, 1, 90, "Days to keep drones")
+                        elif k == "quiet_enabled":
+                            if not isinstance(v, bool):
+                                raise BadRequest("Quiet hours must be on or off")
+                            d[k] = v
+                        elif k in ("quiet_start_hour", "quiet_end_hour"):
+                            d[k] = num(v, 0, 23, "Quiet hours")
                         else:
                             raise BadRequest(f"Unknown setting: {k}")
+                    q = {**DRONE_DEFAULTS, **d}
+                    if q["quiet_enabled"] and q["quiet_start_hour"] == q["quiet_end_hour"]:
+                        raise BadRequest("Quiet hours must start and end at different hours")
                 elif key == "kismet":
                     cfg[key] = self._kismet_changes(value)
                     if cfg[key]["url"] != self.kismet.url and (self.drones.mode["enabled"] or self.drones.mode["saved"]):

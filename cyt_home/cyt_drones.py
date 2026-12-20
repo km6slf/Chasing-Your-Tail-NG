@@ -14,7 +14,7 @@ import time
 
 from kismet_client import KismetError
 
-DEFAULTS = {"channels": ["6", "149"], "hop_rate": 1, "keep_days": 7}
+DEFAULTS = {"channels": ["6", "149"], "hop_rate": 1, "keep_days": 7, "quiet_enabled": False, "quiet_start_hour": 22, "quiet_end_hour": 7}
 POLL_SECONDS = 3
 MAX_TRACK = 2000
 FLIGHT_GAP = 30 * 60   # silent this long means the next signal is a new flight

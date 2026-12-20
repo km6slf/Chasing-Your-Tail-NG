@@ -66,6 +66,8 @@ NOTIFY_URL=http://127.0.0.1:9000/hook PAGE_URL=https://cyt.example.com/ python3 
 
 `TOKEN_FILE` adds a bearer token.
 
+**Quiet hours** (Settings, under Drone detection) hold these messages, for example overnight. When they end you get one summary of the flights that were heard. The map keeps recording, and other alerts are not affected. Quiet hours follow the time zone chosen under Alerts. Messages show the time zone of the computer that runs `drone_alerts.py`.
+
 ## Security
 
 - The CYT service listens on `127.0.0.1:8088` and needs the API key for everything. To let other programs on your network use it, set `"bind"` under `"api"` in the config file and give them the key. `"require_key": false` opens device data **and the whitelist** to anyone who can reach the port; settings and drone data always need the key.

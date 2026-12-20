@@ -268,6 +268,7 @@ async function settings() {
   const hour = (path, label, help, value) => field(path, label, help, el("select", {}, [...Array(24).keys()].map(h => el("option", { value: h, selected: h === value }, (h % 12 || 12) + (h < 12 ? " AM" : " PM")))), i => Number(i.value));
   const t = c.thresholds, m = c.mqtt;
   const zones = [...new Set([c.timezone, "", "America/Los_Angeles", "America/Denver", "America/Phoenix", "America/Chicago", "America/New_York", "UTC"])];
+  const clockOff = Math.abs(new Date(sys.local_time.slice(0, 16).replace(" ", "T")) - sys.now * 1000) > 3 * 60e3;
   const pick = (path, label, help, value, options) => field(path, label, help, el("select", {}, options.map(([v, text]) => el("option", { value: v, selected: v === value }, text))), i => i.value);
   const secret = (path, label, set) => field(path, label, "Never shown after saving", el("input", { type: "password", autocomplete: "new-password", maxLength: 200, placeholder: set ? "Saved; type to replace" : "Not set" }), i => i.value);
   const wide = f => { f.classList.add("wide"); return f; };
@@ -342,7 +343,11 @@ async function settings() {
     el("section", { className: "panel" }, el("h2", {}, "Drone detection"),
       list(["drone", "channels"], "Channels to listen on", "Wi-Fi Remote ID mostly uses 6 and 149. More channels means less time on each", c.drone.channels),
       number(["drone", "hop_rate"], "Channel changes per second", "Drones broadcast about once a second, so 1 or less works best", c.drone.hop_rate, 0.1, 10, "any"),
-      number(["drone", "keep_days"], "Keep drone history (days)", "", c.drone.keep_days, 1, 90)),
+      number(["drone", "keep_days"], "Keep drone history (days)", "", c.drone.keep_days, 1, 90),
+      check(["drone", "quiet_enabled"], "Quiet hours for drone messages", "Messages wait, then one summary follows. The map keeps recording. Other alerts are not affected", c.drone.quiet_enabled),
+      hour(["drone", "quiet_start_hour"], "Quiet hours start", "", c.drone.quiet_start_hour),
+      hour(["drone", "quiet_end_hour"], "Quiet hours end", "", c.drone.quiet_end_hour),
+      clockOff ? el("p", { className: "warn" }, "CYT's clock says " + sys.local_time + ", which differs from this device. Choose your time zone under Alerts, or quiet hours will start at the wrong time. Night watch uses the same time zone.") : ""),
     maps,
     el("section", { className: "panel" }, el("h2", {}, "Home Assistant (MQTT)"),
       el("p", { className: !m.enabled ? "dim" : c.mqtt_connected ? "ok" : "bad" }, !m.enabled ? "Off" : c.mqtt_connected ? "Connected" : "On, but not connected. Check the broker and login, then the log."),

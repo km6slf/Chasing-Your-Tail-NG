@@ -101,7 +101,11 @@ try:
     ok(all(call("/api/admin/drones/name", x, K)[0] == 400 for x in ({}, {"id": "", "name": "x"}, {"id": 5, "name": "x"})) and call("/api/admin/drones/name", {"id": "S1", "name": ""}, K)[0] == 200 and call("/api/admin/drones", key=K)[1]["names"] == {}, "bad names, remove name")
     ok(call("/api/admin/drones/mode", {"enabled": True}, K)[0] == 503, "drone mode without Kismet says so")
     ok(call("/api/admin/config", {"drone": {"keep_days": 3, "hop_rate": 2}}, K)[0] == 200 and m.config["drone"] == {"keep_days": 3, "hop_rate": 2.0}, "drone settings")
-    ok(all(call("/api/admin/config", {"drone": x}, K)[0] == 400 for x in ({"channels": []}, {"channels": "6"}, {"keep_days": 0}, {"x": 1})), "bad drone settings")
+    ok(all(call("/api/admin/config", {"drone": x}, K)[0] == 400 for x in ({"channels": []}, {"channels": "6"}, {"keep_days": 0}, {"x": 1}, {"quiet_enabled": 1}, {"quiet_start_hour": 24}, {"quiet_end_hour": 7.5}, {"quiet_enabled": True, "quiet_start_hour": 7, "quiet_end_hour": 7})), "bad drone settings")
+    ok(call("/api/admin/drones", key=K)[1]["quiet"] is False and not any(m.quiet_now(h) for h in range(24)), "quiet hours are off by default")
+    q = lambda a, b: call("/api/admin/config", {"drone": {"quiet_enabled": True, "quiet_start_hour": a, "quiet_end_hour": b}}, K)[0] == 200 and [h for h in range(24) if m.quiet_now(h)]
+    ok(q(22, 7) == [0, 1, 2, 3, 4, 5, 6, 22, 23] and q(1, 5) == [1, 2, 3, 4] and q(22, 0) == [22, 23], "quiet hours across midnight and within a day")
+    h = new.datetime.now(m.tz).hour; q(h, (h + 2) % 24); ok(call("/api/admin/drones", key=K)[1]["quiet"] is True, "the alerter is told when it is quiet"); call("/api/admin/config", {"drone": {"quiet_enabled": False}}, K)
     for p in ("config", "scan", "learn", "learn/undo", "device/reset", "whitelist/ssid/remove"):
         ok(call(f"/api/admin/{p}", {"x": 1})[0] == 401, f"POST {p} needs the key")
     c = call("/api/admin/config", key=K)[1]
