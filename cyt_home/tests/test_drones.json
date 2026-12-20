@@ -1,0 +1,262 @@
+[
+ {
+  "kismet.device.base.macaddr": "60:60:1F:AA:00:01",
+  "kismet.device.base.last_time": 1797727454,
+  "kismet.device.base.first_time": 1797727425,
+  "kismet.device.base.channel": "6",
+  "kismet.common.signal.last_signal": 0,
+  "uav.device": {
+   "uav.manufacturer": "",
+   "uav.model": "Helicopter or multirotor",
+   "uav.serialnumber": "TESTDRONE0000001",
+   "uav.telemetry_history": [
+    {
+     "uav.telemetry.location": {
+      "kismet.common.location.geopoint": [
+       -105.608173,
+       40.429187
+      ],
+      "kismet.common.location.alt": 123,
+      "kismet.common.location.fix": 3,
+      "kismet.common.location.time_sec": 1797727453,
+      "kismet.common.location.time_usec": 0
+     },
+     "uav.telemetry.timestamp": 1797727453,
+     "uav.telemetry.yaw": 0,
+     "uav.telemetry.pitch": 0,
+     "uav.telemetry.roll": 0,
+     "uav.telemetry.height": 68,
+     "uav.telemetry.v_north": 7.308364,
+     "uav.telemetry.v_east": 3.253893,
+     "uav.telemetry.v_up": 0,
+     "uav.telemetry.motor_on": 0,
+     "uav.telemetry.airborne": 1
+    },
+    {
+     "uav.telemetry.location": {
+      "kismet.common.location.geopoint": [
+       -105.608044,
+       40.429584
+      ],
+      "kismet.common.location.alt": 124,
+      "kismet.common.location.fix": 3,
+      "kismet.common.location.time_sec": 1797727454,
+      "kismet.common.location.time_usec": 0
+     },
+     "uav.telemetry.timestamp": 1797727454,
+     "uav.telemetry.yaw": 0,
+     "uav.telemetry.pitch": 0,
+     "uav.telemetry.roll": 0,
+     "uav.telemetry.height": 69,
+     "uav.telemetry.v_north": 7.825181,
+     "uav.telemetry.v_east": 1.663294,
+     "uav.telemetry.v_up": 0,
+     "uav.telemetry.motor_on": 0,
+     "uav.telemetry.airborne": 1
+    }
+   ],
+   "uav.last_telemetry": {
+    "uav.telemetry.location": {
+     "kismet.common.location.geopoint": [
+      -105.608044,
+      40.429584
+     ],
+     "kismet.common.location.alt": 124,
+     "kismet.common.location.fix": 3,
+     "kismet.common.location.time_sec": 1797727454,
+     "kismet.common.location.time_usec": 0
+    },
+    "uav.telemetry.timestamp": 1797727454,
+    "uav.telemetry.yaw": 0,
+    "uav.telemetry.pitch": 0,
+    "uav.telemetry.roll": 0,
+    "uav.telemetry.height": 69,
+    "uav.telemetry.v_north": 7.825181,
+    "uav.telemetry.v_east": 1.663294,
+    "uav.telemetry.v_up": 0,
+    "uav.telemetry.motor_on": 0,
+    "uav.telemetry.airborne": 1
+   },
+   "uav.match_type": "Remote ID",
+   "uav.telemetry.home_location": {
+    "kismet.common.location.geopoint": [
+     0,
+     0
+    ]
+   },
+   "uav.telemetry.app_location": {
+    "kismet.common.location.geopoint": [
+     -105.613,
+     40.428
+    ],
+    "kismet.common.location.alt": 50,
+    "kismet.common.location.fix": 3,
+    "kismet.common.location.time_sec": 1797727454,
+    "kismet.common.location.time_usec": 0
+   },
+   "uav.remoteid": {
+    "uav.remoteid.transport": "Wi-Fi beacon",
+    "uav.remoteid.protocol_version": 2,
+    "uav.remoteid.message_counter": 29,
+    "uav.remoteid.status": 2,
+    "uav.remoteid.height_type": 0,
+    "uav.remoteid.horiz_accuracy": 4,
+    "uav.remoteid.vert_accuracy": 4,
+    "uav.remoteid.baro_accuracy": 3,
+    "uav.remoteid.speed_accuracy": 3,
+    "uav.remoteid.timestamp_accuracy": 0,
+    "uav.remoteid.direction": 12,
+    "uav.remoteid.speed_horizontal": 8,
+    "uav.remoteid.speed_vertical": 0,
+    "uav.remoteid.altitude_baro": 119,
+    "uav.remoteid.altitude_geo": 124,
+    "uav.remoteid.height": 69,
+    "uav.remoteid.location_timestamp": 10,
+    "uav.remoteid.operator_location_type": 1,
+    "uav.remoteid.classification_type": 0,
+    "uav.remoteid.eu_category": 0,
+    "uav.remoteid.eu_class": 0,
+    "uav.remoteid.area_count": 1,
+    "uav.remoteid.area_radius": 0,
+    "uav.remoteid.operator_altitude": 50,
+    "uav.remoteid.system_timestamp": 1546301800,
+    "uav.remoteid.operator_id_type": 0,
+    "uav.remoteid.operator_id": "OP-TEST-1",
+    "uav.remoteid.serial_number": "TESTDRONE0000001",
+    "uav.remoteid.ua_type": 2
+   }
+  }
+ },
+ {
+  "kismet.device.base.macaddr": "90:3A:E6:BB:00:02",
+  "kismet.device.base.last_time": 1797727454,
+  "kismet.device.base.first_time": 1797727425,
+  "kismet.device.base.channel": "6",
+  "kismet.common.signal.last_signal": 0,
+  "uav.device": {
+   "uav.manufacturer": "",
+   "uav.model": "Helicopter or multirotor",
+   "uav.serialnumber": "TESTDRONE0000002",
+   "uav.telemetry_history": [
+    {
+     "uav.telemetry.location": {
+      "kismet.common.location.geopoint": [
+       -105.624186,
+       40.441827
+      ],
+      "kismet.common.location.alt": 123,
+      "kismet.common.location.fix": 3,
+      "kismet.common.location.time_sec": 1797727453,
+      "kismet.common.location.time_usec": 99999
+     },
+     "uav.telemetry.timestamp": 1797727453.099999,
+     "uav.telemetry.yaw": 0,
+     "uav.telemetry.pitch": 0,
+     "uav.telemetry.roll": 0,
+     "uav.telemetry.height": 68,
+     "uav.telemetry.v_north": 3.66063,
+     "uav.telemetry.v_east": -8.221909,
+     "uav.telemetry.v_up": 0,
+     "uav.telemetry.motor_on": 0,
+     "uav.telemetry.airborne": 1
+    },
+    {
+     "uav.telemetry.location": {
+      "kismet.common.location.geopoint": [
+       -105.624584,
+       40.441956
+      ],
+      "kismet.common.location.alt": 124,
+      "kismet.common.location.fix": 3,
+      "kismet.common.location.time_sec": 1797727454,
+      "kismet.common.location.time_usec": 99999
+     },
+     "uav.telemetry.timestamp": 1797727454.099999,
+     "uav.telemetry.yaw": 0,
+     "uav.telemetry.pitch": 0,
+     "uav.telemetry.roll": 0,
+     "uav.telemetry.height": 69,
+     "uav.telemetry.v_north": 1.871205,
+     "uav.telemetry.v_east": -8.803328,
+     "uav.telemetry.v_up": 0,
+     "uav.telemetry.motor_on": 0,
+     "uav.telemetry.airborne": 1
+    }
+   ],
+   "uav.last_telemetry": {
+    "uav.telemetry.location": {
+     "kismet.common.location.geopoint": [
+      -105.624584,
+      40.441956
+     ],
+     "kismet.common.location.alt": 124,
+     "kismet.common.location.fix": 3,
+     "kismet.common.location.time_sec": 1797727454,
+     "kismet.common.location.time_usec": 99999
+    },
+    "uav.telemetry.timestamp": 1797727454.099999,
+    "uav.telemetry.yaw": 0,
+    "uav.telemetry.pitch": 0,
+    "uav.telemetry.roll": 0,
+    "uav.telemetry.height": 69,
+    "uav.telemetry.v_north": 1.871205,
+    "uav.telemetry.v_east": -8.803328,
+    "uav.telemetry.v_up": 0,
+    "uav.telemetry.motor_on": 0,
+    "uav.telemetry.airborne": 1
+   },
+   "uav.match_type": "Remote ID",
+   "uav.telemetry.home_location": {
+    "kismet.common.location.geopoint": [
+     -105.621,
+     40.4385
+    ],
+    "kismet.common.location.alt": 50,
+    "kismet.common.location.fix": 3,
+    "kismet.common.location.time_sec": 1797727454,
+    "kismet.common.location.time_usec": 99999
+   },
+   "uav.telemetry.app_location": {
+    "kismet.common.location.geopoint": [
+     -105.621,
+     40.4385
+    ],
+    "kismet.common.location.alt": 50,
+    "kismet.common.location.fix": 3,
+    "kismet.common.location.time_sec": 1797727454,
+    "kismet.common.location.time_usec": 99999
+   },
+   "uav.remoteid": {
+    "uav.remoteid.transport": "Wi-Fi beacon",
+    "uav.remoteid.protocol_version": 2,
+    "uav.remoteid.message_counter": 29,
+    "uav.remoteid.status": 2,
+    "uav.remoteid.height_type": 0,
+    "uav.remoteid.horiz_accuracy": 4,
+    "uav.remoteid.vert_accuracy": 4,
+    "uav.remoteid.baro_accuracy": 3,
+    "uav.remoteid.speed_accuracy": 3,
+    "uav.remoteid.timestamp_accuracy": 0,
+    "uav.remoteid.direction": 282,
+    "uav.remoteid.speed_horizontal": 9,
+    "uav.remoteid.speed_vertical": 0,
+    "uav.remoteid.altitude_baro": 119,
+    "uav.remoteid.altitude_geo": 124,
+    "uav.remoteid.height": 69,
+    "uav.remoteid.location_timestamp": 10,
+    "uav.remoteid.operator_location_type": 0,
+    "uav.remoteid.classification_type": 0,
+    "uav.remoteid.eu_category": 0,
+    "uav.remoteid.eu_class": 0,
+    "uav.remoteid.area_count": 1,
+    "uav.remoteid.area_radius": 0,
+    "uav.remoteid.operator_altitude": 50,
+    "uav.remoteid.system_timestamp": 1546301800,
+    "uav.remoteid.operator_id_type": 0,
+    "uav.remoteid.operator_id": "OP-TEST-2",
+    "uav.remoteid.serial_number": "TESTDRONE0000002",
+    "uav.remoteid.ua_type": 2
+   }
+  }
+ }
+]

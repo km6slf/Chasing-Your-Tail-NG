@@ -53,3 +53,10 @@ demo-observations*.jsonl
 .DS_Store
 Thumbs.db
 .review-data/
+
+# Home station (cyt_home): local settings, key and data
+.cyt_admin_key
+cyt_home_config.json*
+cyt_home/cyt_home_data/
+cyt_home/data/
+cyt_home/drone_alerts_state.json*

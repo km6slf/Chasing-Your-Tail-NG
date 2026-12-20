@@ -11,6 +11,8 @@ CYT is an open-source project from **Argelius Labs** for recording nearby radio 
 
 [Try the demo](#try-it-without-hardware) · [Set up CYT](SETUP.md) · [Roadmap](docs/ROADMAP.md) · [Pager preparation](docs/PAGER_BRINGUP.md) · [Contribute](CONTRIBUTING.md)
 
+> **This fork adds a [home station](docs/HOME_STATION.md):** a web page for watching one fixed place through Kismet, with a drone and operator map. You choose the map source and the Kismet connection in its settings. It lives in `cyt_home/`, separate from the portable runtime described below.
+
 ## Why CYT is changing
 
 Modern phones often send blank Wi-Fi probes and change their addresses. The old assumption that remembered network names reveal a stable phone identity no longer holds. CYT now works with the transmissions that are actually observable: wildcard probes, hotspot/access-point broadcasts and supported data-frame transmitter headers.
